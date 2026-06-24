@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChurnSense — Customer Prediction</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Background grid -->
+  <div class="bg-grid"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">ChurnSense</span>
+    </div>
+    <div class="header-badge">
+      <span class="status-dot"></span>
+      API Connected
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <p class="hero-eyebrow">ML-Powered Prediction</p>
+    <h1 class="hero-title">Will this customer <span class="hero-accent">stay or go?</span></h1>
+    <p class="hero-sub">Feed the model real customer data and get an instant churn prediction from your CatBoost backend.</p>
+  </section>
+
+  <!-- Main Card -->
+  <main class="main-wrapper">
+    <div class="card form-card">
+      <div class="card-header">
+        <h2>Customer Profile</h2>
+        <span class="card-tag">8 features</span>
+      </div>
+
+      <form id="predictForm" novalidate>
+
+        <!-- Row 1 -->
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="tenure">Tenure (Months)</label>
+            <input type="number" id="tenure" name="tenure" placeholder="e.g. 24" min="0" max="120" required />
+            <span class="field-hint">How long the customer has been with you</span>
+          </div>
+          <div class="field">
+            <label for="monthly">Monthly Charges ($)</label>
+            <input type="number" id="monthly" name="monthly" placeholder="e.g. 65.00" step="0.01" min="0" required />
+          </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="form-row one-col">
+          <div class="field">
+            <label for="total">Total Charges ($)</label>
+            <input type="number" id="total" name="total" placeholder="e.g. 1560.00" step="0.01" min="0" required />
+          </div>
+        </div>
+
+        <!-- Row 3 — Selects -->
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="contract">Contract Type</label>
+            <div class="select-wrapper">
+              <select id="contract" name="contract" required>
+                <option value="" disabled selected>Select contract</option>
+                <option value="Month-to-month">Month-to-month</option>
+                <option value="One year">One year</option>
+                <option value="Two year">Two year</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="internet">Internet Service</label>
+            <div class="select-wrapper">
+              <select id="internet" name="internet" required>
+                <option value="" disabled selected>Select service</option>
+                <option value="DSL">DSL</option>
+                <option value="Fiber optic">Fiber optic</option>
+                <option value="No">No Internet</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4 — Toggle buttons -->
+        <div class="form-row two-col">
+          <div class="field">
+            <label>Tech Support</label>
+            <div class="toggle-group" data-name="techSupport">
+              <button type="button" class="toggle-btn active" data-value="Yes">Yes</button>
+              <button type="button" class="toggle-btn" data-value="No">No</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Online Security</label>
+            <div class="toggle-group" data-name="onlineSecurity">
+              <button type="button" class="toggle-btn active" data-value="Yes">Yes</button>
+              <button type="button" class="toggle-btn" data-value="No">No</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 5 -->
+        <div class="form-row one-col">
+          <div class="field">
+            <label for="payment">Payment Method</label>
+            <div class="select-wrapper">
+              <select id="payment" name="payment" required>
+                <option value="" disabled selected>Select payment method</option>
+                <option value="Electronic check">Electronic check</option>
+                <option value="Mailed check">Mailed check</option>
+                <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                <option value="Credit card (automatic)">Credit card (automatic)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error message -->
+        <div id="formError" class="form-error hidden"></div>
+
+        <!-- Submit -->
+        <button type="submit" class="predict-btn" id="submitBtn">
+          <span class="btn-text">Run Prediction</span>
+          <span class="btn-icon">→</span>
+          <div class="btn-loader hidden"></div>
+        </button>
+
+      </form>
+    </div>
+
+    <!-- Result Card -->
+    <div class="card result-card hidden" id="resultCard">
+      <div class="result-header">
+        <span class="result-label">Prediction Result</span>
+      </div>
+
+      <!-- Gauge -->
+      <div class="gauge-container">
+        <svg class="gauge-svg" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+          <!-- Track -->
+          <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#1a2035" stroke-width="16" stroke-linecap="round"/>
+          <!-- Fill -->
+          <path id="gaugeFill" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#00D4AA" stroke-width="16" stroke-linecap="round"
+                stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+          <!-- Needle center -->
+          <circle cx="100" cy="100" r="6" fill="#F0F4FF"/>
+          <!-- Needle -->
+          <line id="gaugeNeedle" x1="100" y1="100" x2="100" y2="30" stroke="#F0F4FF" stroke-width="2.5" stroke-linecap="round"
+                transform="rotate(-90, 100, 100)"/>
+        </svg>
+        <div class="gauge-labels">
+          <span>Stay</span>
+          <span>Churn</span>
+        </div>
+      </div>
+
+      <div class="result-verdict" id="resultVerdict">
+        <div class="verdict-icon" id="verdictIcon">?</div>
+        <div class="verdict-text">
+          <h3 id="verdictTitle">—</h3>
+          <p id="verdictDesc">—</p>
+        </div>
+      </div>
+
+      <div class="result-meta" id="resultMeta">
+        <div class="meta-item">
+          <span class="meta-label">Raw Score</span>
+          <span class="meta-value" id="metaScore">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Risk Level</span>
+          <span class="meta-value" id="metaRisk">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Action</span>
+          <span class="meta-value" id="metaAction">—</span>
+        </div>
+      </div>
+
+      <button class="reset-btn" id="resetBtn">← New Prediction</button>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>ChurnSense · Powered by CatBoost · FastAPI backend on <code>localhost:8000</code></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
